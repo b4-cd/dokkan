@@ -11,7 +11,7 @@ async function syncOffline(){
     catch{ rest.push(it); }
   }
   setQ(rest);
-  if(q.length!==rest.length && window.toast) toast('تم رفع '+(q.length-rest.length)+' بيع اوفلاين ✅');
+  if(q.length!==rest.length && window.showToast) showToast('تم رفع '+(q.length-rest.length)+' بيع اوفلاين ✅');
 }
 window.fetch=async function(url,opts={}){
   const u=String(url||''); const method=(opts.method||'GET').toUpperCase();
@@ -21,7 +21,7 @@ window.fetch=async function(url,opts={}){
     catch(e){
       let body={}; try{ body=JSON.parse(opts.body||'{}'); }catch{}
       const q=getQ(); q.push({body:body,at:Date.now()}); setQ(q);
-      if(window.toast) toast('مفيش نت - اتحفظ البيع اوفلاين ('+q.length+')');
+      if(window.showToast) showToast('مفيش نت - اتحفظ البيع اوفلاين ('+q.length+')');
       const payBtn=document.getElementById('pay'); let tot=0; if(payBtn){ const m=payBtn.textContent.replace(/[^0-9.]/g,''); tot=Number(m)||0; }
       const totalQty=(body.items||[]).reduce((s,x)=>s+(x.qty||0),0)||1;
       const items=(body.items||[]).map(it=>({name:'منتج',qty:it.qty,price:Math.round(tot/totalQty)}));
