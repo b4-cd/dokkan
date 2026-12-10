@@ -19,7 +19,9 @@ window.api=async function(p,opts={}){
     catch(e){
       const q=getQ(); q.push({body:opts.body,at:Date.now()}); setQ(q);
       if(window.toast) toast('مفيش نت - اتحفظ البيع اوفلاين ('+q.length+')');
-      return {sale:null,offline:true};
+      const items=(opts.body.items||[]).map(it=>({id:it.id,qty:it.qty,price:it.price,name:it.name||'منتج'}));
+      const total=items.reduce((s,x)=>s+x.price*x.qty,0);
+      return {sale:{no:'OFF-'+String(Date.now()).slice(-5),total:total,items:items,created_at:new Date().toISOString(),offline:true}};
     }
   }
   return origApi(p,opts);
