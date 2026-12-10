@@ -159,7 +159,12 @@
   async function drawCart() {
     const box = $('#cart');
     if (!box) return;
-    const tot = cart.length ? await api('/api/quote', { method: 'POST', body: { items: cart, discount: disc } }) : { subtotal: 0, discount: 0, tax: 0, total: 0 };
+    let tot = { subtotal: 0, discount: 0, tax: 0, total: 0 };
+  if (cart.length) {
+    const sub = cart.reduce((a,l)=>a+l.qty*l.price,0);
+    try { tot = await api('/api/quote', { method: 'POST', body: { items: cart, discount: disc } }); }
+    catch { tot = { subtotal: sub, discount: disc, tax: 0, total: Math.max(0, sub - disc) }; }
+  }
     box.innerHTML = `<div class="row"><h2 style="margin:0">${t('cart')}</h2><span class="spacer"></span>${cart.length ? `<button class="btn sm" type="button" id="clr">${t('clear')}</button>` : ''}</div>
       ${cart.length ? cart.map((l, i) => `<div class="line"><span><b>${esc(l.name)}</b><br><span class="small muted">${num(l.price)}</span></span><span class="qty"><button type="button" data-dec="${i}" aria-label="-">−</button><input type="number" min="0" step="any" value="${l.qty}" data-q="${i}" aria-label="${t('qty')}"><button type="button" data-inc="${i}" aria-label="+">+</button></span><b class="num">${num(l.qty * l.price)}</b></div>`).join('') : `<p class="muted">${t('empty')}</p>`}
       <div class="row small"><span>${t('subtotal')}</span><span class="spacer"></span><span>${num(tot.subtotal)}</span></div>
