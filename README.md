@@ -1,6 +1,6 @@
 <div align="center">
 
-# Makhzan · مخزن
+# دكان -  dokkan
 
 **Point of sale and inventory for shops and minimarkets.**
 Scan barcodes with a USB scanner or the phone camera, take cash, card or wallet payments, print receipts, and watch stock update by itself. Receive goods from suppliers, count the shelves, get warned before things run out, print barcode labels, and see your real profit. Self-hosted, no monthly fee, no dependencies.
