@@ -1,14 +1,14 @@
 /* Wakeel dashboard. Layout: fixed side rail + scrolling work area; inbox is a two-pane messenger. */
 :root {
-  --bg: #F4F6F5;
+  --bg: #F8FAF9;
   --surface: #FFFFFF;
   --ink: #14211E;
   --muted: #5B6B67;
   --line: #DCE3E1;
-  --accent: #0F766E;
+  --accent: #0F4C4A;
   --accent-ink: #FFFFFF;
-  --accent-soft: #E2F1EE;
-  --warn: #B45309;
+  --accent-soft: #D9EFE8;
+  --warn: #EA580C;
   --warn-soft: #FDF1E3;
   --bad: #B42318;
   --bad-soft: #FDECEA;
