@@ -1,18 +1,27 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { createApp } from '../src/app.js';
-import { loadFromUpstash, saveToUpstash } from '../src/upstash-sync.js';
-const dataDir = '/tmp/dokkan-data';
-const dataFile = path.join(dataDir, 'makhzan.json');
-export default async function handler(req, res) {
-  try { fs.rmSync(dataFile, { force: true }); } catch {}
-  await loadFromUpstash(dataFile, fs);
-  const app = createApp({ dataDir, publicDir: path.join(process.cwd(), 'public'), viewsDir: path.join(process.cwd(), 'views') });
-  res.on('finish', async () => {
-    try {
-      await new Promise(r => setTimeout(r, 350));
-      await saveToUpstash(dataFile, fs);
-    } catch {}
-  });
-  return app(req, res);
-}
+const fs = require('node:fs');
+const path = require('node:path');
+const { createApp } = require('../src/app');
+const { loadFromUpstash, saveToUpstash } = require('../src/upstash-sync');
+
+const DATA_DIR = '/tmp/dokkan-data';
+const DATA_FILE = path.join(DATA_DIR, 'data.json');
+
+module.exports = async (req, res) => {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    try { fs.rmSync(DATA_FILE, { force: true }); } catch {}
+    await loadFromUpstash(DATA_FILE);
+    const app = createApp({ dataDir: DATA_DIR });
+    res.on('finish', () => {
+      try {
+        if (fs.existsSync(DATA_FILE)) {
+          saveToUpstash(DATA_FILE).catch(() => {});
+        }
+      } catch {}
+    });
+    app.server.emit('request', req, res);
+  } catch (err) {
+    console.error('[api]', err);
+    if (!res.headersSent) res.status(500).json({ error: 'Internal error' });
+  }
+};
