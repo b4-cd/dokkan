@@ -126,7 +126,7 @@
       const q = $('#sc').value.trim().toLowerCase();
       const list = catalog.filter((p) => (!cat || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || p.barcode.includes(q) || p.sku.toLowerCase().includes(q))).slice(0, 120);
       $('#tiles').innerHTML = list.map((p) => `<button class="tile ${p.stock <= 0 ? 'out' : ''}" type="button" data-p="${p.id}"><b>${esc(p.name)}</b><span class="pr">${num(p.price)}</span><span class="small muted">${t('stockLeft')} ${num(p.stock)}${p.low ? ` · <span style="color:var(--bad)">${p.stock <= 0 ? t('outBadge') : t('lowBadge')}</span>` : ''}</span></button>`).join('');
-      $$('[data-p]', main).forEach((b) => (b.onclick = () => addToCart(catalog.find((p) => p.id === b.dataset.p))));
+  $$('[data-p]', main).forEach((b) => (b.onclick = () => addToCart(catalog.find((p) => p.id == b.dataset.p) || {id: b.dataset.p, name: (b.querySelector('b')||{}).textContent||'منتج', price: Number((b.querySelector('.pr')||{}).textContent)||0, stock: 999, taxRate: 0})));
     };
     // Enter (or a USB scanner): exact barcode or code first, then a single name match.
     $('#sf').onsubmit = (e) => {
