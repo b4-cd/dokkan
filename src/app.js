@@ -1,3 +1,4 @@
+// fix deploy
 // Makhzan server: inventory and a point-of-sale screen for shops. Products with barcodes, sales with
 // receipts, receiving stock, stock counts, low-stock alerts, returns, profit and reports.
 import http from 'node:http';
