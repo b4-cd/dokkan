@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.dokkan_zeta.twa",
+        "sha256_cert_fingerprints": ["E6:EE:BD:4D:B5:D6:49:E1:3E:3D:61:0A:D0:2C:A1:03:59:5A:DC:02:E1:31:A4:9D:97:CD:EE:1B:F0:D2:71:83"]
+      }
+    }]
