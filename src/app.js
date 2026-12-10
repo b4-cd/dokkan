@@ -151,7 +151,7 @@ export function createApp({ dataDir, setupToken = process.env.SETUP_TOKEN || '',
     if (p === '/health') return send(res, 200, { ok: true, version: VERSION });
     if (method === 'GET') {
       if (p === '/' || p === '/index.html') return serveStatic(res, 'index.html');
-      if (/^\/[\w.-]+\.(js|css|svg|png|ico)$/.test(p)) return serveStatic(res, p.slice(1));
+      if (/^\/[\w.-]+\.(js|css|svg|png|ico|json|webmanifest)$/.test(p)) return serveStatic(res, p.slice(1));
     }
 
     // Online orders (Dukkan, Wakeel) take items out of stock, matched by SKU, barcode or exact name.
