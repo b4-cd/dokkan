@@ -43,3 +43,4 @@ window.fetch=async function(url,opts={}){
 window.addEventListener('online',syncOffline);
 setInterval(syncOffline,30000);
 setTimeout(syncOffline,3000);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
