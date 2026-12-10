@@ -1,4 +1,4 @@
-const C='dokkan-v3';
+const C='dokkan-v4';
 const FILES=['/','/index.html','/app.js','/offline.js','/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>k!==C?caches.delete(k):null))).then(()=>self.clients.claim()))});

@@ -37,7 +37,7 @@
     if (!res.ok) throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { data });
     return data;
   }
-  const toast = (m) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2400); };
+  const showToast = (m) => { const el = $('#toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2400); };
   const loc = () => (lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
   const num = (n) => Number(n || 0).toLocaleString(loc(), { maximumFractionDigits: 2 });
   const money = (n) => `${num(n)} <span class="small muted">${esc(B?.currency || '')}</span>`;
@@ -102,7 +102,7 @@
   function addToCart(pr) {
     const line = cart.find((l) => l.productId === pr.id);
     const want = (line ? line.qty : 0) + 1;
-    if (!B.allowNegative && pr.stock < want) { beep(false); toast(`${t('noStock')}: ${pr.name}`); return; }
+    if (!B.allowNegative && pr.stock < want) { beep(false); showToast(`${t('noStock')}: ${pr.name}`); return; }
     if (line) line.qty = want; else cart.push({ productId: pr.id, name: pr.name, price: pr.price, qty: 1, stock: pr.stock });
     beep(true);
     drawCart();
@@ -112,7 +112,7 @@
     if (!c) return;
     const local = catalog.find((p) => p.barcode === c || p.sku.toLowerCase() === c.toLowerCase());
     if (local) return addToCart(local);
-    try { addToCart((await api('/api/scan?code=' + encodeURIComponent(c))).product); } catch { beep(false); toast(t('notFound')); }
+    try { addToCart((await api('/api/scan?code=' + encodeURIComponent(c))).product); } catch { beep(false); showToast(t('notFound')); }
   }
   async function pPos(main) {
     catalog = (await api('/api/products')).products;
@@ -175,7 +175,7 @@
       ${payMethod === 'cash' ? `<div class="grid2"><label class="field small">${t('received')}<input type="number" id="rc" min="0" step="any"></label><div class="field small">${t('change')}<b id="chg" class="total" style="font-size:1.4rem">0</b></div></div>` : ''}
       <input type="text" id="cn" placeholder="${t('customer')}" aria-label="${t('customer')}">
       <button class="btn primary pay" type="button" id="pay" ${cart.length ? '' : 'disabled'}>${t('payBtn')} · ${num(tot.total)}</button>`;
-    $$('[data-inc]', box).forEach((b) => (b.onclick = () => { const l = cart[b.dataset.inc]; if (!B.allowNegative && l.qty + 1 > l.stock) { toast(t('noStock')); return; } l.qty += 1; drawCart(); }));
+    $$('[data-inc]', box).forEach((b) => (b.onclick = () => { const l = cart[b.dataset.inc]; if (!B.allowNegative && l.qty + 1 > l.stock) { showToast(t('noStock')); return; } l.qty += 1; drawCart(); }));
     $$('[data-dec]', box).forEach((b) => (b.onclick = () => { const l = cart[b.dataset.dec]; l.qty -= 1; if (l.qty <= 0) cart.splice(b.dataset.dec, 1); drawCart(); }));
     $$('[data-q]', box).forEach((inp) => (inp.onchange = () => { const v = Number(inp.value); if (v <= 0) cart.splice(inp.dataset.q, 1); else cart[inp.dataset.q].qty = v; drawCart(); }));
     $$('[data-m]', box).forEach((b) => (b.onclick = () => { payMethod = b.dataset.m; drawCart(); }));
@@ -185,11 +185,11 @@
     $('#pay', box).onclick = async () => {
       try {
         const r = await api('/api/sales', { method: 'POST', body: { items: cart.map((l) => ({ productId: l.productId, qty: l.qty })), discount: disc, method: payMethod, paid: Number($('#rc', box)?.value || 0) || undefined, customer: $('#cn', box).value } });
-        toast(t('saleDone').replace('{n}', r.sale.no));
+        showToast(t('saleDone').replace('{n}', r.sale.no));
         printReceipt(r.sale);
         cart = []; disc = 0; payMethod = 'cash';
         pPos($('#main'));
-      } catch (err) { toast(err.message); }
+      } catch (err) { showToast(err.message); }
     };
   }
 
@@ -227,7 +227,7 @@
     $('#rv').onclick = () => stockForm('receive', products, reload);
     $('#ct').onclick = () => stockForm('count', products, reload);
     $('#lb2').onclick = () => labelsForm(products);
-    if ($('#imp')) $('#imp').onchange = async () => { const f = $('#imp').files[0]; if (!f) return; try { const r = await api('/api/products/import', { method: 'POST', raw: await f.text() }); toast(t('imported').replace('{c}', r.created).replace('{u}', r.updated)); reload(); } catch (err) { toast(err.message); } };
+    if ($('#imp')) $('#imp').onchange = async () => { const f = $('#imp').files[0]; if (!f) return; try { const r = await api('/api/products/import', { method: 'POST', raw: await f.text() }); showToast(t('imported').replace('{c}', r.created).replace('{u}', r.updated)); reload(); } catch (err) { showToast(err.message); } };
   }
   async function productForm(p, done) {
     const moves = p ? (await api('/api/products/' + p.id)).moves : [];
@@ -243,7 +243,7 @@
     f.onsubmit = async (e) => {
       e.preventDefault();
       const body = { name: f.name.value, barcode: f.barcode.value, sku: f.sku.value, category: f.category.value, unit: f.unit.value, price: f.price.value, cost: f.cost?.value, minStock: f.minStock.value, stock: f.stock?.value };
-      try { if (p) await api('/api/products/' + p.id, { method: 'PUT', body }); else await api('/api/products', { method: 'POST', body }); d.close(); toast(t('saved')); B = await api('/api/basics'); done(); } catch (err) { $('#pe', d).textContent = err.message; }
+      try { if (p) await api('/api/products/' + p.id, { method: 'PUT', body }); else await api('/api/products', { method: 'POST', body }); d.close(); showToast(t('saved')); B = await api('/api/basics'); done(); } catch (err) { $('#pe', d).textContent = err.message; }
     };
     if ($('#pd', d)) $('#pd', d).onclick = async () => { if (!confirm(t('delQ'))) return; await api('/api/products/' + p.id, { method: 'DELETE', body: {} }); d.close(); done(); };
   }
@@ -257,7 +257,7 @@
     $('#sf2', d).onsubmit = async (e) => {
       e.preventDefault();
       const items = $$('[data-row]', d).map((r) => { const [sel, q, c] = [$('select', r), ...$$('input', r)]; return { productId: sel.value, qty: q.value === '' ? null : Number(q.value), cost: c && c.value !== '' ? Number(c.value) : undefined }; }).filter((x) => x.qty != null);
-      try { await api(kind === 'receive' ? '/api/stock/receive' : '/api/stock/count', { method: 'POST', body: { items, supplier: e.target.supplier?.value, ref: e.target.ref?.value } }); d.close(); toast(t('saved')); done(); } catch (err) { toast(err.message); }
+      try { await api(kind === 'receive' ? '/api/stock/receive' : '/api/stock/count', { method: 'POST', body: { items, supplier: e.target.supplier?.value, ref: e.target.ref?.value } }); d.close(); showToast(t('saved')); done(); } catch (err) { showToast(err.message); }
     };
   }
   function labelsForm(products) {
@@ -333,10 +333,10 @@
     const lines = (v) => v.split('\n').map((x) => x.trim()).filter(Boolean);
     f.onsubmit = async (e) => {
       e.preventDefault();
-      try { await api('/api/settings', { method: 'PUT', body: { settings: { businessName: f.businessName.value, phone: f.phone.value, address: f.address.value, currency: f.currency.value, taxRate: Number(f.taxRate.value || 0), timezone: f.timezone.value, taxIncluded: f.taxIncluded.checked, allowNegative: f.allowNegative.checked, footer: f.footer.value, categories: lines(f.categories.value), units: lines(f.units.value), staffPin: f.staffPin.value, webhookUrl: f.webhookUrl.value } } }); B = await api('/api/basics'); toast(t('saved')); } catch (err) { toast(err.message); }
+      try { await api('/api/settings', { method: 'PUT', body: { settings: { businessName: f.businessName.value, phone: f.phone.value, address: f.address.value, currency: f.currency.value, taxRate: Number(f.taxRate.value || 0), timezone: f.timezone.value, taxIncluded: f.taxIncluded.checked, allowNegative: f.allowNegative.checked, footer: f.footer.value, categories: lines(f.categories.value), units: lines(f.units.value), staffPin: f.staffPin.value, webhookUrl: f.webhookUrl.value } } }); B = await api('/api/basics'); showToast(t('saved')); } catch (err) { showToast(err.message); }
     };
-    $('#hc').onclick = async () => { try { await navigator.clipboard.writeText(hook); toast(t('copied')); } catch { toast(hook); } };
-    $('#pf').onsubmit = async (e) => { e.preventDefault(); try { await api('/api/password', { method: 'POST', body: { current: $('#pc').value, next: $('#pn').value } }); toast(t('saved')); } catch (err) { $('#pe').textContent = err.message; } };
+    $('#hc').onclick = async () => { try { await navigator.clipboard.writeText(hook); showToast(t('copied')); } catch { showToast(hook); } };
+    $('#pf').onsubmit = async (e) => { e.preventDefault(); try { await api('/api/password', { method: 'POST', body: { current: $('#pc').value, next: $('#pn').value } }); showToast(t('saved')); } catch (err) { $('#pe').textContent = err.message; } };
   }
   boot();
 })();
